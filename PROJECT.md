@@ -9,7 +9,7 @@ Build a small public movie-discovery product and a credible MLE pipeline. Keep a
 | Phase | Deliverable | Gate | Status |
 | --- | --- | --- | --- |
 | 1. Data and baseline | Official MovieLens download, audit, global time split, popularity model | Reproducible report; leakage and metric tests | Done |
-| 2. Modeling | One personalized model, same evaluation contract, segment analysis | Beats or explains failure against popularity; saved configs and results | Not started |
+| 2. Modeling | One personalized model, same evaluation contract, segment analysis | Beats or explains failure against popularity; saved configs and results | Offline comparison complete |
 | 3. Product | Small onboarding flow, recommendation API, feedback events | New person can choose films, see recommendations, and give feedback | Not started |
 | 4. Deployment and reliability | Hosted service, health check, model-versioned release and fallback | Smoke test, measured latency, fallback when model unavailable | Not started |
 | 5. Monitoring and portfolio | Request/error/latency/feedback dashboard; reproducibility guide | Evidence-based case study and truthful resume bullets | Not started |
@@ -26,6 +26,18 @@ Build a small public movie-discovery product and a credible MLE pipeline. Keep a
 
 On MovieLens 1M, the global timestamp split produced 800,164 training ratings and 200,045 test ratings. Popularity reached macro Recall@10 = 0.054436 on 1,121 evaluable warm users. The report is generated at `artifacts/baseline_report.json`; it is ignored by Git because it can be reproduced with the two commands in the README. This is a baseline, not a product-quality claim.
 
+## Modeling result
+
+Item cosine collaborative filtering increased macro Recall@10 from 0.054436
+to 0.061919 on the original split. For the 52 users with 1–5 training likes,
+it reduced Recall@10 from 0.059571 to 0.051180. The model fits in under one
+second on the development laptop CPU. The comparison command saves the fitted
+similarity matrix and a report with group sizes and metrics.
+
+A follow-up experiment can replay onboarding by showing the ranker exactly
+1, 3, or 5 training likes per eligible user. Select any blend with popularity
+on a validation window, then report its performance on a separate test window.
+
 ## Resources
 
 - Phase 1: ordinary laptop, Python 3.11+, internet to download the ~6 MB MovieLens 1M ZIP, and modest disk/RAM. No GPU or paid cloud account.
@@ -38,3 +50,9 @@ On MovieLens 1M, the global timestamp split produced 800,164 training ratings an
 2. Quality by user-history segment and examples where the model fails.
 3. Reproduction commands, tests, service latency, error rate, and fallback behavior.
 4. Any real-user feedback with sample size and collection method; no invented A/B test or business impact.
+
+## Cold start decision
+
+Start the website with the popularity baseline. The hybrid did not establish
+a reliable Recall@10 improvement for any onboarding profile size. Keep the
+hybrid as a candidate for a future comparison with feedback from actual users.

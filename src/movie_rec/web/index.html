@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find your next movie in the MovieLens catalog.">
+  <title>Movie Night · MovieLens</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap masthead"><span class="logo" aria-hidden="true">▶</span> Movie Night <span class="source">MovieLens 1M</span></div></header>
+  <main class="wrap">
+    <section class="intro">
+      <h1>What should we watch<span>?</span></h1>
+      <p>Pick a few favorites to find something new to watch.</p>
+    </section>
+    <div class="layout">
+      <section class="picker" aria-labelledby="pick-title">
+        <h2 id="pick-title">Your favorites <span id="count">0 selected</span></h2>
+        <label class="visually-hidden" for="search">Search movie titles</label>
+        <input id="search" type="search" placeholder="Search by title, e.g. Toy Story" autocomplete="off" disabled>
+        <p class="hint" id="search-hint"></p>
+        <ul id="choices" class="choices"></ul>
+        <ul id="selected" class="selected" aria-label="Selected movies"></ul>
+      </section>
+      <section class="results" aria-labelledby="result-title">
+        <div class="result-heading"><h2 id="result-title">Popular picks</h2><span id="result-count"></span></div>
+        <div class="ranking-options" role="group" aria-label="Recommendation mode">
+          <button type="button" id="popular" aria-pressed="true" disabled>Popular picks</button>
+          <button type="button" id="personalized" aria-pressed="false" disabled>Personalized</button>
+        </div>
+        <p class="hint result-note" id="ranking-note">Ranked by high ratings in MovieLens. Your picks are skipped.</p>
+        <p id="status" role="status">Loading movies…</p>
+        <p class="hint" id="ranking-status" role="status"></p>
+        <ol id="recommendations"></ol>
+        <p class="plot-credit">Plot excerpts from <a href="https://www.cs.cmu.edu/~ark/personas/" target="_blank" rel="noopener noreferrer">Wikipedia via the CMU Movie Summary Corpus</a> · CC BY-SA</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

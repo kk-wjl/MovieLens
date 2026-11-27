@@ -1,0 +1,44 @@
+:root{color-scheme:dark;overflow-anchor:none;--bg:#141317;--panel:#1e1c23;--line:#39343f;--text:#fcf6f1;--muted:#c2b6c4;--accent:#ff9277;--gold:#f6c888;--body-font:"Avenir Next",Avenir,system-ui,sans-serif;--display-font:Baskerville,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 65% 0%,#3a222b 0,transparent 48rem),var(--bg);color:var(--text);font-family:var(--body-font);line-height:1.5}
+.wrap{width:min(1100px,calc(100% - 3rem));margin:auto}
+.top{border-bottom:1px solid #ffffff1d}.masthead{display:flex;align-items:center;gap:.7rem;padding:1rem 0;font-weight:700}
+.logo{display:grid;place-items:center;width:2rem;height:2rem;background:var(--accent);color:#23171a;border-radius:.5rem;font-size:.85rem}
+.source{margin-left:auto;color:var(--muted);font-size:.875rem;font-weight:500}
+.intro{padding:3.4rem 0 2.5rem}.intro h1{font-family:var(--display-font);font-size:clamp(2.9rem,7.5vw,5.6rem);font-weight:600;line-height:1.03;margin:0;letter-spacing:-.045em}.intro h1 span{color:var(--accent)}
+.intro p{font-size:1.0625rem;color:var(--muted);margin:.85rem 0 0}
+.layout{display:grid;grid-template-columns:minmax(290px,.9fr) minmax(0,1.6fr);gap:1.4rem;align-items:start;padding-bottom:3rem}
+.picker,.results{background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:1.35rem}
+h2{font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin:0}.picker h2,.result-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+#count,#result-count{font-size:.875rem;color:var(--gold);font-weight:500;white-space:nowrap}
+input{width:100%;margin-top:1rem;background:#141318;border:1px solid #5c5062;color:var(--text);border-radius:.55rem;padding:.75rem;font:inherit}
+.hint{color:var(--muted);font-size:.875rem;margin:.75rem 0}.result-note{margin:.3rem 0 1rem}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:var(--text);cursor:pointer;border:1px solid #5c5062;border-radius:.5rem;background:#29252e;padding:.4rem .7rem}
+button:hover{background:#3d3341}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{cursor:wait;opacity:.65}
+.choice{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.35rem;padding:.55rem .65rem;font-size:.9rem}
+.choice span:last-child{color:var(--accent);flex:none}
+.selected{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
+.selected button{border-color:#925b54;color:#ffd0c1;font-size:.875rem;text-align:left}
+.result{display:grid;grid-template-columns:1.85rem minmax(0,1fr);gap:.35rem .75rem;align-items:start;border-top:1px solid var(--line);padding:.85rem 0}
+.result:last-child{padding-bottom:0}.position{color:var(--gold);font-variant-numeric:tabular-nums;font-size:.875rem;padding-top:.12rem}
+.movie-name{overflow-wrap:anywhere;font-weight:700}.meta{color:var(--muted);font-size:.875rem;margin-top:.15rem}
+.actions{grid-column:2;display:flex;gap:.3rem}
+.actions button{display:grid;place-items:center;width:1.75rem;height:1.75rem;padding:0;border-radius:.375rem;font-size:.9rem;line-height:1}
+.actions button[data-reaction="want_to_watch"]{color:#a9e1ba}
+.actions button[data-reaction="not_interested"]{color:#ffab9e}
+.actions button[data-reaction="want_to_watch"][aria-pressed=true]{border-color:#a9e1ba;background:#264334}
+.actions button[data-reaction="not_interested"][aria-pressed=true]{border-color:#ffab9e;background:#643b3c}
+#status:empty{display:none}#status{font-size:.875rem;color:var(--gold)}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:740px){.wrap{width:calc(100% - 1.5rem)}.layout{grid-template-columns:1fr;gap:1rem}.intro{padding:2.2rem 0 1.6rem}}
+.ranking-options{display:flex;gap:.4rem;flex-wrap:wrap;margin:.8rem 0}
+.ranking-options button{font-size:.9rem}
+.ranking-options button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#23171a;font-weight:700}
+.plot-preview,.plot-unavailable{margin:.4rem 0 0;font-size:.9375rem;line-height:1.45}
+.plot-unavailable,.plot-source,.plot-credit a{color:var(--muted)}
+.plot-source,.plot-credit a{text-underline-offset:.15em}
+.plot-credit{margin:1rem 0 0;padding-top:.75rem;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+.match-score{margin-top:.28rem;color:var(--gold);font-size:.875rem;font-variant-numeric:tabular-nums}
+#ranking-status:empty{display:none}
