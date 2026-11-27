@@ -1,11 +1,10 @@
-"""Run the local MovieLens demo with feedback stored in SQLite."""
+"""Serve the MovieLens demo and personalized recommendations."""
 
 import argparse
-from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
-import sqlite3
+import os
 
 import numpy as np
 
@@ -20,7 +19,6 @@ ASSETS = {
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
 }
-REACTIONS = ("want_to_watch", "not_interested")
 
 
 def load_catalog(data_dir: Path) -> tuple[list[dict], list[Rating]]:
@@ -60,17 +58,9 @@ def personalized_picks(model: ItemCosineModel, selected: set[int], movie_ids: se
     return recommendations
 
 
-def make_handler(catalog: list[dict], database: Path, model: ItemCosineModel) -> type[BaseHTTPRequestHandler]:
+def make_handler(catalog: list[dict], model: ItemCosineModel) -> type[BaseHTTPRequestHandler]:
     movie_ids = {movie["id"] for movie in catalog}
-    database.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(database)) as connection, connection:
-        connection.execute(
-            """CREATE TABLE IF NOT EXISTS feedback (
-                movie_id INTEGER PRIMARY KEY,
-                reaction TEXT NOT NULL CHECK (reaction IN ('want_to_watch', 'not_interested')),
-                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-            )"""
-        )
+    catalog_payload = json.dumps(catalog).encode()
 
     class Handler(BaseHTTPRequestHandler):
         def send_content(self, status: int, payload: bytes, content_type: str) -> None:
@@ -89,16 +79,14 @@ def make_handler(catalog: list[dict], database: Path, model: ItemCosineModel) ->
                 filename, content_type = ASSETS[self.path]
                 self.send_content(200, (WEB_ROOT / filename).read_bytes(), content_type)
             elif self.path == "/api/catalog":
-                self.send_json(200, catalog)
-            elif self.path == "/api/feedback":
-                with closing(sqlite3.connect(database)) as connection:
-                    reactions = dict(connection.execute("SELECT movie_id, reaction FROM feedback"))
-                self.send_json(200, reactions)
+                self.send_content(200, catalog_payload, "application/json")
+            elif self.path == "/health":
+                self.send_json(200, {"status": "ok"})
             else:
                 self.send_json(404, {"error": "Not found"})
 
         def do_POST(self) -> None:
-            if self.path not in ("/api/feedback", "/api/personalized"):
+            if self.path != "/api/personalized":
                 self.send_json(404, {"error": "Not found"})
                 return
             if self.headers.get_content_type() != "application/json":
@@ -106,8 +94,7 @@ def make_handler(catalog: list[dict], database: Path, model: ItemCosineModel) ->
                 return
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                limit = 32768 if self.path == "/api/personalized" else 1024
-                if not 0 < size <= limit:
+                if not 0 < size <= 32768:
                     raise ValueError
                 body = json.loads(self.rfile.read(size))
                 if not isinstance(body, dict):
@@ -116,30 +103,13 @@ def make_handler(catalog: list[dict], database: Path, model: ItemCosineModel) ->
                 self.send_json(400, {"error": "Invalid JSON body"})
                 return
 
-            if self.path == "/api/personalized":
-                selected = body.get("selected_ids")
-                if not isinstance(selected, list) or any(type(movie) is not int or movie not in movie_ids for movie in selected):
-                    self.send_json(400, {"error": "Invalid selection"})
-                    return
-                self.send_json(200, personalized_picks(model, set(selected), movie_ids))
+            selected = body.get("selected_ids")
+            if not isinstance(selected, list) or any(
+                type(movie) is not int or movie not in movie_ids for movie in selected
+            ):
+                self.send_json(400, {"error": "Invalid selection"})
                 return
-
-            movie, reaction = body.get("movie_id"), body.get("reaction")
-            if type(movie) is not int or movie not in movie_ids or reaction not in (*REACTIONS, None):
-                self.send_json(400, {"error": "Invalid movie or reaction"})
-                return
-
-            with closing(sqlite3.connect(database)) as connection, connection:
-                if reaction is None:
-                    connection.execute("DELETE FROM feedback WHERE movie_id = ?", (movie,))
-                else:
-                    connection.execute(
-                        """INSERT INTO feedback (movie_id, reaction) VALUES (?, ?)
-                        ON CONFLICT(movie_id) DO UPDATE SET
-                            reaction = excluded.reaction, updated_at = CURRENT_TIMESTAMP""",
-                        (movie, reaction),
-                    )
-            self.send_json(200, {"movie_id": movie, "reaction": reaction})
+            self.send_json(200, personalized_picks(model, set(selected), movie_ids))
 
     return Handler
 
@@ -147,16 +117,16 @@ def make_handler(catalog: list[dict], database: Path, model: ItemCosineModel) ->
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
-    parser.add_argument("--feedback-db", type=Path, default=Path("artifacts/feedback.sqlite3"))
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=os.environ.get("PORT", "8765"))
     args = parser.parse_args()
     try:
         catalog, train = load_catalog(args.data_dir)
     except FileNotFoundError:
         parser.exit(1, "MovieLens data is missing. Run PYTHONPATH=src python3 -m movie_rec download first.\n")
     model = ItemCosineModel.fit(train, popularity_ranking(train))
-    with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(catalog, args.feedback_db, model)) as server:
-        print(f"Local URL: http://127.0.0.1:{server.server_port}", flush=True)
+    with ThreadingHTTPServer((args.host, args.port), make_handler(catalog, model)) as server:
+        print(f"Listening on http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

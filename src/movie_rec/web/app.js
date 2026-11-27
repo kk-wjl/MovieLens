@@ -10,11 +10,11 @@ let mode = "popular";
 let rankingVersion = 0;
 
 const selectionKey = "movie-rec-likes";
+const feedbackKey = "movie-rec-feedback";
 let catalog = [];
 let byId = new Map();
 let selected = new Set();
 let feedback = {};
-const pending = new Set();
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -158,30 +158,16 @@ function renderRecommendation(movie, index) {
     button.title = title;
     button.setAttribute("aria-label", title + " · " + label(movie));
     button.dataset.reaction = reaction;
-    button.disabled = pending.has(movie.id);
-    button.addEventListener("click", async () => {
+    button.addEventListener("click", () => {
       const next = feedback[movie.id] === reaction ? null : reaction;
-      pending.add(movie.id);
-      buttons.forEach(item => { item.disabled = true; });
+      if (next) feedback[movie.id] = next;
+      else delete feedback[movie.id];
+      updateButtons();
       try {
-        const saved = await request("/api/feedback", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({movie_id: movie.id, reaction: next})
-        });
-        feedback[movie.id] = saved.reaction;
-        updateButtons();
+        localStorage.setItem(feedbackKey, JSON.stringify(feedback));
         status.textContent = next ? "Saved " + title.toLowerCase() + " for " + movie.title + "." : "Removed feedback for " + movie.title + ".";
       } catch {
-        status.textContent = "Could not save feedback. Please try again.";
-      } finally {
-        pending.delete(movie.id);
-        if (button.isConnected) {
-          buttons.forEach(item => { item.disabled = false; });
-          if (document.activeElement === document.body) button.focus();
-        } else {
-          render();
-        }
+        status.textContent = "Your browser could not save feedback for the next visit.";
       }
     });
     return button;
@@ -201,13 +187,23 @@ function renderRecommendation(movie, index) {
 
 async function start() {
   try {
-    [catalog, feedback] = await Promise.all([request("/api/catalog"), request("/api/feedback")]);
+    catalog = await request("/api/catalog");
     byId = new Map(catalog.map(movie => [movie.id, movie]));
     try {
       const saved = JSON.parse(localStorage.getItem(selectionKey) || "[]");
       if (Array.isArray(saved)) selected = new Set(saved.filter(id => byId.has(id)));
     } catch {
       // Ignore an unreadable or inaccessible saved selection.
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(feedbackKey) || "{}");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        feedback = Object.fromEntries(Object.entries(saved).filter(([id, reaction]) =>
+          byId.has(Number(id)) && ["want_to_watch", "not_interested"].includes(reaction)
+        ));
+      }
+    } catch {
+      // Ignore unreadable feedback and keep the rest of the page usable.
     }
     status.textContent = "";
     search.disabled = false;

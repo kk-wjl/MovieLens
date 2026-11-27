@@ -97,10 +97,23 @@ Both modes skip selected movies and return up to ten results. The local
 server fits item similarity at startup with the same training split used
 for the original offline comparison.
 
-Selections are stored in the browser. Feedback is stored in
-`artifacts/feedback.sqlite3` on the local machine. Click an active reaction
-again to undo it. Feedback is recorded for later analysis and does not
-change the current ranking.
+Selections and feedback are stored in the current browser. Click an active
+reaction again to undo it. Feedback is local to that browser.
+
+## Deploy on Render
+
+Use the Free plan and the repository's `render.yaml` as a Blueprint, or
+create a Python Web Service from this public GitHub repository using:
+
+- Build command: `sh scripts/render-build.sh`
+- Start command: `PYTHONPATH=src python -m movie_rec.website --host 0.0.0.0`
+- Health check: `/health`
+- Environment: `PYTHON_VERSION=3.12.12`, `OPENBLAS_NUM_THREADS=1`
+
+The build downloads data from the original sources. Render supplies the
+`PORT` environment variable. The free service can take time to wake up
+after inactivity. Visitor feedback is stored in the browser and survives
+server restarts on the same site and browser.
 
 ### Add plot previews
 

@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: movielens-movie-night
+    runtime: python
+    plan: free
+    buildCommand: sh scripts/render-build.sh
+    startCommand: PYTHONPATH=src python -m movie_rec.website --host 0.0.0.0
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
