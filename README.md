@@ -110,7 +110,7 @@ create a Python Web Service from this public GitHub repository using:
 - Health check: `/health`
 - Environment: `PYTHON_VERSION=3.12.12`, `OPENBLAS_NUM_THREADS=1`
 
-The build downloads data from the original sources. Render supplies the
+The build downloads MovieLens from GroupLens and copies the included plot preview cache. Render supplies the
 `PORT` environment variable. The free service can take time to wake up
 after inactivity. Visitor feedback is stored in the browser and survives
 server restarts on the same site and browser.
@@ -127,4 +127,8 @@ PYTHONPATH=src python3 -m movie_rec.plots /path/to/MovieSummaries.tar.gz
 
 Previews match normalized titles and release years. They are excerpts from
 English Wikipedia via the CMU corpus, released under CC BY-SA. The generated
-file stays in `data/`.
+file stays in `data/`. The hosted demo uses the cache in
+`assets/plot_previews.json` to avoid downloading the corpus during deployment.
+The cache contains truncated Wikipedia excerpts from the CMU Movie Summary
+Corpus under CC BY-SA. Each excerpt stores its Wikipedia page ID so the
+website can link to the original article and its contribution history.
